@@ -7,15 +7,20 @@
 */
 
 import { loadGoogleSignIn, signIn } from "./google-sso.js";
-import { loadDriveFile, saveDriveFile } from "./drive.js";
-import { addProject, addTask, readProjects, writeProjects } from "./projects.js";
+import { openWorkspace } from "./sync.js";
+import { addProject, addTask } from "./projects.js";
 
 const elements = {
 	sign_in: document.getElementById("sign-in"),
 	sign_out: document.getElementById("sign-out"),
 	status: document.getElementById("status"),
+	sync_status: document.getElementById("sync-status"),
+	sync_label: document.getElementById("sync-label"),
+	sync_actions: document.getElementById("sync-actions"),
+	retry_sync: document.getElementById("retry-sync"),
+	keep_local: document.getElementById("keep-local"),
+	use_drive: document.getElementById("use-drive"),
 	tracker: document.getElementById("tracker"),
-	controls: document.getElementById("controls"),
 	projects: document.getElementById("projects"),
 	add_project: document.getElementById("add-project"),
 	delete_project: document.getElementById("delete-project"),
@@ -33,8 +38,8 @@ const elements = {
 };
 
 let google_ready = false;
-let session = null;
-let drive_file = null;
+let account_id = null;
+let workspace = null;
 let projects = [];
 let project_index = -1;
 let close_task_editor = null;
@@ -53,7 +58,7 @@ async function prepareSignIn() {
 	}
 }
 
-/* Load the account's projects on sign-in and preserve the current view on reconnect. */
+/* Bind the cache to the verified account. Reconnecting only replaces the token. */
 async function connectAccount() {
 	if (!google_ready) {
 		await prepareSignIn();
@@ -65,21 +70,17 @@ async function connectAccount() {
 	elements.status.textContent = "Connecting to Google…";
 
 	try {
-		const next_session = await signIn(session?.account_id);
-
-		if (!session) {
-			const next_file = await loadDriveFile(next_session.token);
-			projects = readProjects(next_file.json);
-			drive_file = next_file;
-			project_index = projects.length ? 0 : -1;
-			renderProjects();
+		const session = await signIn(account_id ?? undefined);
+		if (workspace) {
+			workspace.reconnect(session.token);
+		} else {
+			workspace = await openWorkspace(session, showWorkspace, setSyncStatus);
+			account_id = session.account_id;
+			workspace.start();
 		}
 
-		session = next_session;
-		elements.tracker.hidden = false;
 		elements.sign_in.hidden = true;
 		elements.sign_out.hidden = false;
-		elements.controls.disabled = false;
 		elements.status.textContent = "";
 	} catch (error) {
 		elements.status.textContent = error.message;
@@ -90,14 +91,17 @@ async function connectAccount() {
 }
 
 function disconnectAccount() {
-	session = null;
-	drive_file = null;
+	workspace.close();
+	workspace = null;
+	account_id = null;
 	projects = [];
 	project_index = -1;
 	elements.task_text.value = "";
 	elements.project_name.value = "";
 	elements.project_title.textContent = "";
 	elements.status.textContent = "";
+	elements.sync_status.hidden = true;
+	elements.sync_actions.hidden = true;
 	elements.tracker.hidden = true;
 	elements.sign_out.hidden = true;
 	elements.sign_in.hidden = false;
@@ -106,37 +110,73 @@ function disconnectAccount() {
 	elements.sign_in.focus();
 }
 
-/* Commit one change at a time and update the view only after Drive saves it. */
-async function saveChange(update_projects) {
-	if (elements.controls.disabled) {
-		return false;
+function showWorkspace(next_projects) {
+	const title = projects[project_index]?.[0];
+	projects = next_projects;
+	if (projects[project_index]?.[0] !== title || project_index < 0) {
+		project_index = projects.findIndex(function matchTitle(project) {
+			return project[0] === title;
+		});
+
+		if (project_index < 0) {
+			project_index = projects.length ? 0 : -1;
+			elements.task_text.value = "";
+		}
 	}
 
+	renderProjects();
+	elements.tracker.hidden = false;
+}
+
+function setSyncStatus(state, message, action) {
+	elements.sync_status.hidden = false;
+	elements.sync_status.dataset.state = state;
+	elements.sync_label.textContent = message;
+	elements.sync_actions.hidden = action !== "retry" && action !== "conflict";
+	elements.retry_sync.hidden = action !== "retry";
+	elements.keep_local.hidden = action !== "conflict";
+	elements.use_drive.hidden = action !== "conflict";
+
+	if (action === "reconnect") {
+		elements.sign_in.textContent = "Reconnect Google";
+		elements.sign_in.hidden = false;
+	}
+}
+
+/* Update the view as soon as the change is durable in the browser cache. */
+function saveChange(update_projects) {
 	const next_projects = structuredClone(projects);
 	const next_index = update_projects(next_projects);
-	elements.controls.disabled = true;
-	elements.sign_out.disabled = true;
-	elements.status.textContent = "Saving…";
 
 	try {
-		drive_file = await saveDriveFile(session, drive_file, writeProjects(next_projects));
+		workspace.save(next_projects);
 		projects = next_projects;
 		project_index = next_index;
 		elements.status.textContent = "";
 		return true;
 	} catch (error) {
-		if (error.status === 401) {
-			elements.sign_in.textContent = "Reconnect Google";
-			elements.sign_in.hidden = false;
-			elements.status.textContent = "Google sign-in expired. Reconnect to continue.";
-		} else {
-			elements.status.textContent = error.message;
-		}
-
+		elements.status.textContent = `Could not save this edit in the browser. ${error.message}`;
 		return false;
-	} finally {
-		elements.controls.disabled = !elements.sign_in.hidden;
-		elements.sign_out.disabled = false;
+	}
+}
+
+function retrySync() {
+	workspace?.retry();
+}
+
+function chooseConflictCopy(keep_local) {
+	const message = keep_local
+		? "Replace the Drive copy with the records in this browser?"
+		: "Replace the browser copy and discard its unsynced changes?";
+	if (!window.confirm(message)) {
+		return;
+	}
+
+	try {
+		workspace.resolveConflict(keep_local);
+		elements.status.textContent = "";
+	} catch (error) {
+		elements.status.textContent = error.message;
 	}
 }
 
@@ -190,13 +230,13 @@ function appendTaskRow(task) {
 		openTaskEditor(row, task_text, task_actions, modify);
 	});
 
-	remove.addEventListener("click", async function deleteTask() {
+	remove.addEventListener("click", function deleteTask() {
 		if (!window.confirm("Delete this task?")) {
 			return;
 		}
 
 		const index = getTaskIndex(row);
-		if (await saveChange(function removeTask(next_projects) {
+		if (saveChange(function removeTask(next_projects) {
 			next_projects[project_index][1].splice(index, 1);
 			return project_index;
 		})) {
@@ -270,7 +310,7 @@ function openTaskEditor(row, task_text, task_actions, modify) {
 		}
 	});
 
-	editor.addEventListener("submit", async function saveTaskEdit(event) {
+	editor.addEventListener("submit", function saveTaskEdit(event) {
 		event.preventDefault();
 
 		const text = input.value.trim();
@@ -285,7 +325,7 @@ function openTaskEditor(row, task_text, task_actions, modify) {
 		}
 
 		const task_index = getTaskIndex(row);
-		if (await saveChange(function changeTaskText(next_projects) {
+		if (saveChange(function changeTaskText(next_projects) {
 			next_projects[project_index][1][task_index][1] = text;
 			return project_index;
 		})) {
@@ -322,7 +362,7 @@ function cancelRename() {
 	elements.project_title.focus();
 }
 
-async function renameProject(event) {
+function renameProject(event) {
 	event.preventDefault();
 
 	const title = elements.project_name.value.trim();
@@ -336,7 +376,7 @@ async function renameProject(event) {
 		return;
 	}
 
-	if (await saveChange(function changeProjectTitle(next_projects) {
+	if (saveChange(function changeProjectTitle(next_projects) {
 		next_projects[project_index][0] = title;
 		return project_index;
 	})) {
@@ -354,21 +394,21 @@ function selectProject() {
 	renderProjects();
 }
 
-async function createProject() {
-	if (await saveChange(addProject)) {
+function createProject() {
+	if (saveChange(addProject)) {
 		elements.task_text.value = "";
 		renderProjects();
 		elements.task_text.focus();
 	}
 }
 
-async function deleteProject() {
+function deleteProject() {
 	const title = projects[project_index][0];
 	if (!window.confirm(`Delete "${title}" and all its tasks?`)) {
 		return;
 	}
 
-	if (await saveChange(function removeProject(next_projects) {
+	if (saveChange(function removeProject(next_projects) {
 		next_projects.splice(project_index, 1);
 		return Math.min(project_index, next_projects.length - 1);
 	})) {
@@ -378,7 +418,7 @@ async function deleteProject() {
 	}
 }
 
-async function submitTask(event) {
+function submitTask(event) {
 	event.preventDefault();
 
 	const text = elements.task_text.value.trim();
@@ -387,7 +427,7 @@ async function submitTask(event) {
 		return;
 	}
 
-	if (await saveChange(function appendTask(next_projects) {
+	if (saveChange(function appendTask(next_projects) {
 		addTask(next_projects[project_index], text);
 		return project_index;
 	})) {
@@ -401,6 +441,15 @@ async function submitTask(event) {
 
 elements.sign_in.addEventListener("click", connectAccount);
 elements.sign_out.addEventListener("click", disconnectAccount);
+elements.retry_sync.addEventListener("click", retrySync);
+elements.keep_local.addEventListener("click", function keepBrowserCopy() {
+	chooseConflictCopy(true);
+});
+elements.use_drive.addEventListener("click", function useDriveCopy() {
+	chooseConflictCopy(false);
+});
+window.addEventListener("online", retrySync);
+window.addEventListener("offline", retrySync);
 elements.projects.addEventListener("change", selectProject);
 elements.add_project.addEventListener("click", createProject);
 elements.delete_project.addEventListener("click", deleteProject);

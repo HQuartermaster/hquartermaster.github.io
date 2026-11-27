@@ -10,9 +10,18 @@
 </head>
 <body>
 	<header>
+		<p id="sync-status" role="status" hidden>
+			<span id="sync-dot" aria-hidden="true"></span>
+			<span id="sync-label"></span>
+		</p>
+		<div id="sync-actions" hidden>
+			<button id="retry-sync" type="button" hidden>Retry sync</button>
+			<button id="keep-local" type="button" hidden>Keep browser copy</button>
+			<button id="use-drive" type="button" hidden>Use Drive copy</button>
+		</div>
 		<h1>TrackMyProject</h1>
 		<p>TrackMyProject is a simple log of what you have done. Organize your work into projects and record completed tasks with a timestamp. You can edit or delete entries as needed.</p>
-		<p>Sign in with Google to save and access your projects from any device. Your records are kept in TrackMyProject’s private app-data folder in your Google Drive.</p>
+		<p>Sign in with Google to access your projects. Changes are saved in this browser immediately and synced in the background to TrackMyProject’s private app-data folder in your Google Drive.</p>
 		<button id="sign-in" type="button">Sign in with Google</button>
 		<button id="sign-out" type="button" hidden>Sign out</button>
 		<p id="status" role="status"></p>

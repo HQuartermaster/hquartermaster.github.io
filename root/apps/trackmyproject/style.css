@@ -111,6 +111,33 @@ select {
 	display: none;
 }
 
+#sync-status {
+	display: flex;
+	align-items: baseline;
+	gap: 0.375rem;
+	margin: 0 0 0.5rem;
+	font-size: 0.875rem;
+}
+
+#sync-dot {
+	flex: 0 0 0.625rem;
+	height: 0.625rem;
+	border-radius: 50%;
+	background: #d4a500;
+}
+
+#sync-status[data-state="synced"] #sync-dot {
+	background: #16823b;
+}
+
+#sync-status[data-state="failed"] #sync-dot {
+	background: #c52828;
+}
+
+#sync-actions {
+	margin-bottom: 0.5rem;
+}
+
 @media (max-width: 42rem) {
 	#controls {
 		grid-template-columns: minmax(0, 1fr);

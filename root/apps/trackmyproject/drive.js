@@ -63,39 +63,20 @@ export async function loadDriveFile(token) {
 	return { id: file_id, json: await response.text() };
 }
 
-/* Check for remote edits before uploading and serialize writes across local tabs. */
-export async function saveDriveFile(session, previous_file, json) {
-	async function saveCurrentFile() {
-		const token = session.token;
-		const current_file = await loadDriveFile(token);
-
-		if (current_file.json === json) {
-			return current_file;
-		}
-
-		if (current_file.id !== previous_file.id || current_file.json !== previous_file.json) {
-			throw new Error("The Drive file changed elsewhere. Reload TrackMyProject before saving.");
-		}
-
-		if (!current_file.id) {
-			return createDriveFile(token, json);
-		}
-
-		const file_path = `${UPLOAD_URL}/${encodeURIComponent(current_file.id)}`;
-		await requestDrive(token, `${file_path}?uploadType=media&fields=id`, {
-			method: "PATCH",
-			headers: { "Content-Type": "application/json" },
-			body: json
-		});
-
-		return { id: current_file.id, json };
+/* Write a snapshot to the file already checked by the sync loop. */
+export async function uploadDriveFile(token, file_id, json) {
+	if (!file_id) {
+		return createDriveFile(token, json);
 	}
 
-	if (navigator.locks) {
-		return navigator.locks.request(`trackmyproject:${session.account_id}`, saveCurrentFile);
-	}
+	const file_path = `${UPLOAD_URL}/${encodeURIComponent(file_id)}`;
+	await requestDrive(token, `${file_path}?uploadType=media&fields=id`, {
+		method: "PATCH",
+		headers: { "Content-Type": "application/json" },
+		body: json
+	});
 
-	return saveCurrentFile();
+	return { id: file_id, json };
 }
 
 /* Drive requires multipart/related to send the file name and JSON together. */
