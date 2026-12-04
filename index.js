@@ -21,19 +21,20 @@ function buildTree(node, pathPrefix, depth) {
     (node.files || []).forEach(fileobj => {
         const fname = fileobj.name;
         const route_path = `${pathPrefix}/${fname}`;
-        const el = document.createElement('div');
+        const el = document.createElement('a');
         el.className = 'tree-file';
         el.dataset.path = route_path;
+        el.href = '#' + route_path;
         const label = fname
         /* Does the file name start with ch00 (this may be a book!) */
         const chapter_match = label.match(/^ch(\d{2})_(.*)/);
         if(chapter_match) {
             const digits = chapter_match[1];
             const chapter_name = chapter_match[2];
-            el.innerHTML = `<i class="fa-solid fa-book-open"></i><span class="chapter-index">${digits}</span>${chapter_name}`;
+            el.innerHTML = `<i class="fa-solid fa-book-open" aria-hidden="true"></i><span class="chapter-index">${digits}</span><span class="file-name">${chapter_name}</span>`;
         }
         else {
-            el.innerHTML = `<i class="fa-solid fa-file"></i>${label}`;
+            el.innerHTML = `<i class="fa-solid fa-file" aria-hidden="true"></i><span class="file-name">${label}</span>`;
         }
         /* 
             Add this to the file loader functions. This is used by window.location.hashchanged.
@@ -46,9 +47,6 @@ function buildTree(node, pathPrefix, depth) {
             loadFile(full_path, el);
         }
 
-        el.addEventListener('click', () => {
-            window.location.hash = route_path;
-        });
         frag.appendChild(el);
     });
 
@@ -57,15 +55,18 @@ function buildTree(node, pathPrefix, depth) {
         const folderEl = document.createElement('div');
         folderEl.id = `folder-element${(pathPrefix + '/' + dir.name).replaceAll("/", "-")}`;
         folderEl.className = 'tree-folder';
-        const headerEl = document.createElement('div');
+        const headerEl = document.createElement('button');
+        headerEl.type = 'button';
+        headerEl.setAttribute('aria-expanded', 'false');
         headerEl.className = 'tree-folder-header';
         headerEl.innerHTML = `
-      <span class="arrow">
-        <i class="fa fa-angle-right"></i>
-      </span>
-      <i class="fa fa-folder"></i>
+      <span class="arrow" aria-hidden="true"></span>
+      <img class="folder-icon" src="folder.png" width="18" height="14" alt="">
       <span class="folder-name">${dir.name}</span>`;
-        headerEl.addEventListener('click', () => folderEl.classList.toggle('open'));
+        headerEl.addEventListener('click', () => {
+            const open = folderEl.classList.toggle('open');
+            headerEl.setAttribute('aria-expanded', String(open));
+        });
         const childrenEl = document.createElement('div');
         childrenEl.className = 'tree-children';
         childrenEl.appendChild(buildTree(dir, `${pathPrefix}/${dir.name}`, depth + 1));
@@ -125,7 +126,7 @@ async function loadFile(path, triggerEl) {
     current_file = path;
 
     // Update breadcrumb
-    const parts = path.replace(ROOT_PATH_PREFIX + '/', '').split('/');
+    const parts = path.replace(ROOT_PATH_PREFIX + '/', '').split('/').filter(Boolean);
     document.getElementById('bc-path').textContent = parts.join(' / ');
 
     // Now load the file
@@ -503,7 +504,7 @@ function setStatus(s) {
     Set the created and modified time in the bottom bar.
 */
 function setCreatedModifiedTime(c_time, m_time) {
-    var timeStampFunc = window.matchMedia("(max-width: 699px)").matches ? unixTimeStampToShort : unixTimestampToNice;
+    var timeStampFunc = window.matchMedia("(max-width: 700px)").matches ? unixTimeStampToShort : unixTimestampToNice;
     document.getElementById('date-created').textContent = timeStampFunc(c_time);
     document.getElementById('date-modified').textContent = timeStampFunc(m_time);
 }
@@ -530,6 +531,7 @@ function handleRoute() {
 
             if (el) {
                 el.classList.add('open');
+                el.firstElementChild.setAttribute('aria-expanded', 'true');
             }
         }
 
@@ -566,7 +568,9 @@ async function onNexusLoad() {
         handleRoute();
 
     /* For the side bar button */
-    document.getElementById('sidebar-button').addEventListener('click', () => {
-        document.getElementById('sidebar').classList.toggle('closed');
+    const sidebarButton = document.getElementById('sidebar-button');
+    sidebarButton.addEventListener('click', () => {
+        const open = document.getElementById('sidebar').classList.toggle('closed');
+        sidebarButton.setAttribute('aria-expanded', String(open));
     });
 }
