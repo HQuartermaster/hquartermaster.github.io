@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="google-client-id" content="1046178870745-ti9mqbiv296e8l00l86036hj54l66fk5.apps.googleusercontent.com">
+	<title>TrackMyProject</title>
+	<link rel="stylesheet" href="style.css">
+	<script type="module" src="ui.js"></script>
+</head>
+<body>
+	<header>
+		<p id="sync-status" role="status" hidden>
+			<span id="sync-dot" aria-hidden="true"></span>
+			<span id="sync-label"></span>
+		</p>
+		<div id="sync-actions" hidden>
+			<button id="retry-sync" type="button" hidden>Retry sync</button>
+			<button id="keep-local" type="button" hidden>Keep browser copy</button>
+			<button id="use-drive" type="button" hidden>Use Drive copy</button>
+		</div>
+		<h1>TrackMyProject</h1>
+		<p>TrackMyProject is a simple log of what you have done. Organize your work into projects and record completed tasks with a timestamp. You can edit or delete entries as needed.</p>
+		<p>Sign in with Google to access your projects. Changes are saved in this browser immediately and synced in the background to TrackMyProject’s private app-data folder in your Google Drive.</p>
+		<button id="sign-in" type="button">Sign in with Google</button>
+		<button id="sign-out" type="button" hidden>Sign out</button>
+		<p id="status" role="status"></p>
+		<noscript>Enable JavaScript to use TrackMyProject.</noscript>
+	</header>
+
+	<main id="tracker" hidden>
+		<fieldset id="controls" aria-label="Project tracker">
+			<aside aria-label="Projects">
+				<label for="projects">Projects</label>
+				<div class="project-controls">
+					<select id="projects"></select>
+					<button id="add-project" type="button" aria-label="Add project">+</button>
+					<button id="delete-project" type="button" aria-label="Delete current project">−</button>
+				</div>
+			</aside>
+
+			<section aria-label="Task log">
+				<p id="empty-projects">Use + to add a project.</p>
+				<div id="project" hidden>
+					<h2><button id="project-title" type="button" title="Double-click to rename"></button></h2>
+					<form id="rename-project" hidden>
+						<input id="project-name" aria-label="Project name" required>
+						<button type="submit">Save</button>
+						<button type="button" id="cancel-rename">Cancel</button>
+					</form>
+
+					<ol id="tasks" aria-label="Tasks" tabindex="0"></ol>
+
+					<form id="add-task">
+						<input id="task-text" aria-label="Task" placeholder="What did you do?" required>
+						<button type="submit">Add</button>
+					</form>
+				</div>
+			</section>
+		</fieldset>
+	</main>
+
+	<footer>
+		<a href="privacy.html">Privacy Policy</a> |
+		<a href="tos.html">Terms of Service</a>
+	</footer>
+
+	<template id="task-row">
+		<li>
+			<time></time>
+			<span class="task-text"></span>
+			<div class="task-actions">
+				<button type="button">Modify</button>
+				<button type="button">Delete</button>
+			</div>
+		</li>
+	</template>
+	<template id="task-editor">
+		<form>
+			<input aria-label="Edit task" required>
+			<button type="submit">Save</button>
+			<button type="button">Cancel</button>
+		</form>
+	</template>
+</body>
+</html>
+
