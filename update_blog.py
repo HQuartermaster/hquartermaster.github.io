@@ -5,7 +5,7 @@ POSTS_ROOT = './root/'
 
 # Don't add media to the index. We will serve media files directly from the filesystem 
 # instead of through the index, so we don't need them in the manifest.
-IGNORE_DIRS = ['./root/media']
+IGNORE_DIRS = ['./root/media', './root/apps']
 
 def createManifest(name="root", manifest_root=POSTS_ROOT):
     manifest = {}
