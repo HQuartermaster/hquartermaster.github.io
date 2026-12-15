@@ -1,0 +1,59 @@
+{
+  "name": "LCA Mk 2",
+  "type": "Indian Air Force",
+  "subtitle": "F414   /   Single engine",
+  "model": "lca.glb",
+  "blend": "LCA-Mk2-Rigged.blend",
+  "span": 15.2,
+  "center": [
+    0,
+    0,
+    0
+  ],
+  "floor": -2.19,
+  "clips": {
+    "thrust": "thrust",
+    "rudder": "rudder",
+    "pitch": "pitch",
+    "roll": "roll",
+    "gear": "gear"
+    
+  },
+  "exhausts": [
+    {
+      "position": [
+        -7.57,
+        -0.1,
+        0
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "radius": 0.445
+    }
+  ],
+  "contacts": [
+    [
+      4.21,
+      0,
+      0.9,
+      0.6
+    ],
+    [
+      -1.7,
+      1.49,
+      1.25,
+      0.8
+    ],
+    [
+      -1.7,
+      -1.49,
+      1.25,
+      0.8
+    ]
+  ],
+  "bindings": []
+}
+

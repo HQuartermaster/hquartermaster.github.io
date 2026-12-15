@@ -1,0 +1,62 @@
+{
+  "views": {
+    "Orbit": [
+      9.1,
+      4.4,
+      19.7
+    ],
+    "Front": [
+      21,
+      2.7,
+      0
+    ],
+    "Side": [
+      0,
+      3.8,
+      23
+    ],
+    "Rear": [
+      -20,
+      3.1,
+      5
+    ],
+    "Top": [
+      0,
+      23,
+      0.1
+    ]
+  },
+  "controls": {
+    "thrust": [
+      "Thrust",
+      "KeyW",
+      "KeyS"
+    ],
+    "rudder": [
+      "Rudder",
+      "KeyA",
+      "KeyD"
+    ],
+    "pitch": [
+      "Pitch",
+      "ArrowUp",
+      "ArrowDown"
+    ],
+    "roll": [
+      "Roll",
+      "ArrowLeft",
+      "ArrowRight"
+    ],
+    "gear": [
+      "Gear",
+      "KeyG"
+    ]
+  },
+  "hangar": {
+    "width": 64,
+    "depth": 62,
+    "height": 13,
+    "opening": 29
+  }
+}
+
