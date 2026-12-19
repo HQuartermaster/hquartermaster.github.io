@@ -1,0 +1,121 @@
+[
+  {
+    "title": "MAZE3D",
+    "file": "MAZE3D.ch8",
+    "ticks": 20000
+  },
+  {
+    "title": "Flight Runner",
+    "file": "flightrunner.ch8",
+    "authors": [
+      "TodPunk"
+    ],
+    "ticks": 15
+  },
+  {
+    "title": "Br8kout",
+    "file": "br8kout.ch8",
+    "authors": [
+      "SharpenedSpoon"
+    ],
+    "ticks": 7
+  },
+  {
+    "title": "Glitch Ghost",
+    "file": "glitchGhost.ch8",
+    "authors": [
+      "JackieKircher"
+    ],
+    "ticks": 200
+  },
+  {
+    "title": "Mini Lights Out",
+    "file": "mini-lights-out.ch8",
+    "authors": [
+      "tobiasvl"
+    ],
+    "ticks": 7
+  },
+  {
+    "title": "Snek",
+    "file": "snek.ch8",
+    "authors": [
+      "JohnEarnest"
+    ],
+    "ticks": 1000
+  },
+  {
+    "title": "Tank!",
+    "file": "tank.ch8",
+    "authors": [
+      "Rectus"
+    ],
+    "ticks": 200
+  },
+  {
+    "file": "snake.ch8",
+    "title": "Snake",
+    "authors": [
+      "TimoTriisa"
+    ],
+    "mode": "SCHIP",
+    "ticks": 15,
+    "shiftX": false,
+    "clip": false,
+    "jumpX": false,
+    "keepI": false
+  },
+  {
+    "file": "octopeg.ch8",
+    "title": "Octopeg",
+    "authors": [
+      "Chromatophore"
+    ],
+    "mode": "SCHIP",
+    "ticks": 200,
+    "shiftX": false,
+    "clip": false,
+    "jumpX": false,
+    "keepI": false
+  },
+  {
+    "file": "garlicscape.ch8",
+    "title": "GarlicScape",
+    "authors": [
+      "JohnEarnest"
+    ],
+    "mode": "XO-CHIP",
+    "ticks": 1000,
+    "shiftX": false,
+    "clip": false,
+    "jumpX": false,
+    "keepI": false
+  },
+  {
+    "file": "flutterby.ch8",
+    "title": "Flutter By",
+    "authors": [
+      "TomRintjema"
+    ],
+    "mode": "XO-CHIP",
+    "ticks": 7,
+    "shiftX": false,
+    "clip": false,
+    "jumpX": false,
+    "keepI": false
+  },
+  {
+    "file": "skyward.ch8",
+    "title": "Skyward",
+    "authors": [
+      "tann",
+      "JackieKircher"
+    ],
+    "mode": "XO-CHIP",
+    "ticks": 1000,
+    "shiftX": false,
+    "clip": false,
+    "jumpX": false,
+    "keepI": true
+  }
+]

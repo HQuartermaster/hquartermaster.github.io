@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>CHIP-8 • Microcomputer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="panel left">
+  <i></i><i></i><i></i><i></i>
+  <header><img src="logo.png" alt="CHIP"></header>
+  <div id="keys" aria-label="CHIP-8 keypad"></div>
+  <div class="modes" aria-label="Program mode">
+    <span data-mode="CHIP-8">CHIP-8</span>
+    <span data-mode="SCHIP">SCHIP</span>
+    <span data-mode="XO-CHIP">XO-CHIP</span>
+  </div>
+</section>
+<section class="panel right">
+  <i></i><i></i><i></i><i></i>
+  <div class="rim"><div class="glass"><canvas id="screen" width="1152" height="720" aria-label="CRT display"></canvas></div></div>
+  <div class="controls">
+    <div class="badge"><span></span>POWER</div>
+    <button data-key="Import" title="Add local ROM" aria-label="Add local ROM"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2h2v2h2v2h-3V6H9v5H7V6H6v1H3V5h2V3h2zM1 10h2v3h10v-3h2v5H1z"/></svg></button>
+    <button data-key="ArrowUp" aria-label="Up">▲</button>
+    <button data-key="ArrowDown" aria-label="Down">▼</button>
+    <button data-key="Enter">ENTER</button>
+    <button data-key="Escape">ESC</button>
+    <button data-key="Power" aria-label="Power" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M16 2V16M10 7A11 11 0 1 0 22 7"/></svg></button>
+  </div>
+</section>
+</main>
+<div role="status"></div>
+<script src="cpu.js"></script>
+<script src="crt.js"></script>
+<input type="file" id="romFile" accept=".ch8,.sc8" hidden>
+<dialog aria-labelledby="importTitle">
+  <form method="dialog">
+    <h2 id="importTitle">Add local ROM</h2>
+    <p id="filename"></p>
+    <label>Program name<input id="romTitle" maxlength="18" required pattern="[a-zA-Z0-9 !._\/:\-]+" title="Use letters, numbers, spaces or ! . _ / : -"></label>
+    <label>Interpreter<select id="mode"><option>CHIP-8</option><option>SCHIP</option><option>XO-CHIP</option></select></label>
+    <label>Instructions per tick<input id="ticks" type="number" min="1" max="50000" required></label>
+    <p id="message" aria-live="polite">Saved in this browser only.</p>
+    <div><button type="button" id="cancel">Cancel</button><button id="save">Add to list</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body></html>
+
+
