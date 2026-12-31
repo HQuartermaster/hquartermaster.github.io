@@ -11,6 +11,24 @@ const land_layer = map_layer.append('g');
 const range_layer = map_layer.append('g');
 const marker_layer = map_layer.append('g');
 
+const merge_ranges = document.querySelector('#merge-ranges');
+const defs = map_svg.append('defs');
+const range_shapes = defs.append('g').attr('id', 'range-shapes');
+// Hide every stroke inside a filled area, leaving only the outer half of the outline.
+const exterior = defs.append('mask').attr('id', 'range-exterior').attr('maskUnits', 'userSpaceOnUse');
+exterior.append('rect').attr('width', '100%').attr('height', '100%').attr('fill', 'white');
+exterior.append('use').attr('href', '#range-shapes').attr('fill', 'black');
+const range_fill = range_layer.append('use').attr('href', '#range-shapes').attr('class', 'range');
+const range_outline = range_layer.append('use').attr('href', '#range-shapes')
+	.attr('class', 'range merged-outline').attr('mask', 'url(#range-exterior)');
+
+function updateRangeStyle() {
+	range_fill.classed('merged-fill', merge_ranges.checked);
+	range_outline.attr('display', merge_ranges.checked ? null : 'none');
+}
+merge_ranges.addEventListener('change', updateRangeStyle);
+updateRangeStyle();
+
 const missile_list = document.querySelector('#missile-list');
 
 const search_input = document.querySelector('#missile-search');
@@ -140,7 +158,7 @@ function renderMap() {
 	ocean_path.attr('d', map_path);
 	grid_path.attr('d', map_path);
 	land_layer.selectAll('path').attr('d', map_path);
-	range_layer.selectAll('path').data(placements).join('path').attr('class', 'range').attr('d', placement => map_path(placement.circle));
+	range_shapes.selectAll('path').data(placements).join('path').attr('d', placement => map_path(placement.circle));
 
 	const visible_placements = placements.filter(placement => projection_mode !== 'globe' || d3.geoDistance(placement.coordinates, map_projection.invert([map_width / 2, map_height / 2])) < Math.PI / 2);
 
